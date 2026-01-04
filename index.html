@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CloudNovux - Plataforma de Instâncias Privadas</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #050508; color: #e2e8f0; overflow-x: hidden; }
+        .glass { background: rgba(255, 255, 255, 0.03); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.08); }
+        .btn-primary { background: #4f46e5; transition: all 0.3s ease; }
+        .btn-primary:hover { background: #4338ca; transform: translateY(-1px); box-shadow: 0 4px 15px rgba(79, 70, 229, 0.4); }
+        .page { display: none; animation: fadeIn 0.4s ease-out forwards; }
+        .page.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .custom-scrollbar::-webkit-scrollbar { width: 5px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #1e1b4b; border-radius: 10px; }
+        
+        /* Viewer Styles */
+        #page-viewer { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 100; background: #000; display: none; flex-direction: column; }
+        #page-viewer.active { display: flex; }
+        .browser-bar { background: #111; border-bottom: 1px solid #222; padding: 8px 16px; display: flex; items-center: center; gap: 15px; }
+        .address-bar { background: #000; border: 1px solid #333; border-radius: 6px; flex-grow: 1; padding: 4px 12px; color: #888; font-size: 13px; font-family: monospace; display: flex; align-items: center; }
+        #project-iframe { border: none; flex-grow: 1; background: white; }
+    </style>
+</head>
+<body>
+
+    <!-- Virtual Browser Viewer -->
+    <div id="page-viewer">
+        <div class="browser-bar">
+            <button onclick="closeViewer()" class="text-gray-400 hover:text-white transition w-8 h-8 flex items-center justify-center rounded-full hover:bg-white/10">
+                <i class="fas fa-times"></i>
+            </button>
+            <div class="flex space-x-2">
+                <div class="w-3 h-3 rounded-full bg-red-500/50"></div>
+                <div class="w-3 h-3 rounded-full bg-yellow-500/50"></div>
+                <div class="w-3 h-3 rounded-full bg-green-500/50"></div>
+            </div>
+            <div class="address-bar">
+                <i class="fas fa-lock text-[10px] mr-2 text-green-500"></i>
+                <span id="virtual-url">https://carregando.cloudnovux.local</span>
+            </div>
+            <button onclick="reloadViewer()" class="text-gray-500 hover:text-white"><i class="fas fa-redo-alt text-sm"></i></button>
+        </div>
+        <iframe id="project-iframe" title="Preview CloudNovux"></iframe>
+    </div>
+
+    <!-- Navigation -->
+    <nav id="main-nav" class="fixed w-full z-50 glass border-b border-white/5 top-0">
+        <div class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <div class="flex items-center space-x-2 cursor-pointer" onclick="showPage('home')">
+                <div class="w-9 h-9 bg-indigo-600 rounded-lg flex items-center justify-center">
+                    <i class="fas fa-server text-white text-lg"></i>
+                </div>
+                <span class="text-xl font-extrabold tracking-tighter">Cloud<span class="text-indigo-500">Novux</span></span>
+            </div>
+            <div class="flex items-center space-x-6">
+                <button onclick="showPage('projects')" class="text-sm font-medium text-gray-400 hover:text-white transition">Meus Projetos</button>
+                <button onclick="showPage('create')" class="bg-white text-black px-5 py-2 rounded-full text-sm font-bold hover:bg-gray-200 transition">Novo Projeto</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Content Area -->
+    <main id="main-content" class="pt-24 pb-12 min-h-screen">
+        
+        <!-- HOME PAGE -->
+        <section id="page-home" class="page active container mx-auto px-6">
+            <div class="max-w-4xl mx-auto text-center py-20">
+                <span class="px-4 py-1.5 rounded-full bg-indigo-500/10 text-indigo-400 text-xs font-bold uppercase tracking-widest border border-indigo-500/20">Infraestrutura Interna</span>
+                <h1 class="text-5xl md:text-7xl font-extrabold mt-8 mb-6 leading-tight">Sua instância, <br>nossa <span class="text-indigo-500">performance.</span></h1>
+                <p class="text-xl text-gray-400 mb-10 max-w-2xl mx-auto">Hospede arquivos estáticos em ambientes isolados com zero latência. Otimizado para o ecossistema CloudNovux.</p>
+                <div class="flex justify-center space-x-4">
+                    <button onclick="showPage('create')" class="btn-primary px-8 py-4 rounded-xl font-bold text-lg">Começar Agora</button>
+                    <button onclick="showPage('projects')" class="glass px-8 py-4 rounded-xl font-bold text-lg hover:bg-white/5">Gerenciar Projetos</button>
+                </div>
+            </div>
+            <div class="grid md:grid-cols-3 gap-8 mt-12">
+                <div class="glass p-8 rounded-3xl">
+                    <i class="fas fa-microchip text-indigo-500 text-3xl mb-4"></i>
+                    <h3 class="text-xl font-bold mb-2">Cluster Privado</h3>
+                    <p class="text-gray-500 text-sm">Hardware dedicado para processamento de requisições de alta frequência.</p>
+                </div>
+                <div class="glass p-8 rounded-3xl">
+                    <i class="fas fa-database text-indigo-500 text-3xl mb-4"></i>
+                    <h3 class="text-xl font-bold mb-2">10MB por Projeto</h3>
+                    <p class="text-gray-500 text-sm">Armazenamento NVMe otimizado para assets e scripts leves.</p>
+                </div>
+                <div class="glass p-8 rounded-3xl">
+                    <i class="fas fa-shield-halved text-indigo-500 text-3xl mb-4"></i>
+                    <h3 class="text-xl font-bold mb-2">Isolamento Total</h3>
+                    <p class="text-gray-500 text-sm">Cada projeto roda em seu próprio sandbox virtual seguro.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- CREATE PROJECT PAGE -->
+        <section id="page-create" class="page container mx-auto px-6">
+            <div class="max-w-2xl mx-auto">
+                <div class="mb-8">
+                    <h2 class="text-3xl font-bold mb-2">Nova Instância</h2>
+                    <p class="text-gray-400">Configure sua nova hospedagem CloudNovux.</p>
+                </div>
+                
+                <div class="glass p-8 rounded-3xl space-y-6">
+                    <div>
+                        <label class="block text-sm font-bold text-gray-400 mb-2 uppercase tracking-tighter">Nome do Projeto</label>
+                        <input type="text" id="project-name" placeholder="ex: meu-site-incrivel" class="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-3 focus:outline-none focus:border-indigo-500 transition">
+                        <p class="text-[10px] text-gray-500 mt-2">Isso definirá o seu subdomínio na rede interna.</p>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-bold text-gray-400 mb-2 uppercase tracking-tighter">Arquivos do Site</label>
+                        <div id="drop-zone" class="border-2 border-dashed border-white/10 rounded-2xl p-10 text-center hover:border-indigo-500/50 hover:bg-indigo-500/5 transition cursor-pointer">
+                            <input type="file" id="file-input" class="hidden" multiple accept=".html,.css,.js,.png,.jpg,.jpeg,.svg,.json">
+                            <i class="fas fa-cloud-arrow-up text-4xl text-gray-600 mb-4"></i>
+                            <p class="text-gray-300 font-medium">Arraste index.html e outros arquivos</p>
+                            <p class="text-xs text-gray-500 mt-1">Limite total: 10 MB</p>
+                        </div>
+                    </div>
+
+                    <div id="upload-status" class="hidden space-y-3">
+                        <div class="flex justify-between text-xs font-bold uppercase">
+                            <span>Ocupação da Cota</span>
+                            <span id="quota-label">0%</span>
+                        </div>
+                        <div class="w-full bg-white/5 h-2 rounded-full overflow-hidden">
+                            <div id="quota-bar" class="bg-indigo-500 h-full transition-all" style="width: 0%"></div>
+                        </div>
+                        <div id="file-list-preview" class="space-y-2 max-h-40 overflow-y-auto custom-scrollbar"></div>
+                    </div>
+
+                    <button onclick="deployProject()" id="deploy-btn" class="w-full btn-primary text-white font-bold py-4 rounded-xl flex items-center justify-center space-x-2">
+                        <i class="fas fa-rocket"></i>
+                        <span>Publicar na CloudNovux</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- PROJECTS LIST PAGE -->
+        <section id="page-projects" class="page container mx-auto px-6">
+            <div class="flex justify-between items-end mb-10">
+                <div>
+                    <h2 class="text-3xl font-bold mb-2">Suas Instâncias</h2>
+                    <p class="text-gray-400">Projetos ativos na rede interna.</p>
+                </div>
+                <button onclick="showPage('create')" class="bg-indigo-600/20 text-indigo-400 px-4 py-2 rounded-lg text-sm font-bold border border-indigo-500/30 hover:bg-indigo-600/30 transition">
+                    + Adicionar
+                </button>
+            </div>
+
+            <div id="projects-grid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Project cards injected here -->
+            </div>
+
+            <div id="no-projects" class="hidden text-center py-20 glass rounded-3xl">
+                <i class="fas fa-folder-open text-5xl text-gray-700 mb-4"></i>
+                <h3 class="text-xl font-bold">Nenhum projeto encontrado</h3>
+                <p class="text-gray-500 mt-2 mb-6">Você ainda não possui sites hospedados nesta rede.</p>
+                <button onclick="showPage('create')" class="btn-primary px-6 py-2 rounded-xl font-bold">Criar Primeiro Projeto</button>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="border-t border-white/5 py-10 bg-black/20">
+        <div class="container mx-auto px-6 text-center text-sm text-gray-600">
+            <p>&copy; 2023 CloudNovux. Hospedagem interna real via persistência local.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Database Setup (IndexedDB for real local storage)
+        let db;
+        const request = indexedDB.open("CloudNovuxDB", 1);
+        request.onupgradeneeded = (e) => {
+            db = e.target.result;
+            db.createObjectStore("projects", { keyPath: "id" });
+        };
+        request.onsuccess = (e) => db = e.target.result;
+
+        // State
+        let pendingFiles = [];
+        let currentViewingId = null;
+        const MAX_QUOTA = 10 * 1024 * 1024; // 10MB
+
+        function showPage(pageId) {
+            document.getElementById('page-viewer').classList.remove('active');
+            document.getElementById('main-nav').style.display = 'block';
+            document.getElementById('main-content').style.display = 'block';
+            
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(`page-${pageId}`).classList.add('active');
+            window.scrollTo(0,0);
+            
+            // Clean URL when returning to dashboard
+            const url = new URL(window.location);
+            url.searchParams.delete('site');
+            window.history.pushState({}, '', url);
+
+            if(pageId === 'projects') loadProjects();
+            if(pageId === 'create') resetForm();
+        }
+
+        // --- Create Project Logic ---
+        const dropZone = document.getElementById('drop-zone');
+        const fileInput = document.getElementById('file-input');
+        
+        if(dropZone) {
+            dropZone.onclick = () => fileInput.click();
+            fileInput.onchange = (e) => handleFiles(e.target.files);
+            dropZone.ondragover = (e) => { e.preventDefault(); dropZone.classList.add('border-indigo-500', 'bg-indigo-500/10'); };
+            dropZone.ondragleave = () => { dropZone.classList.remove('border-indigo-500', 'bg-indigo-500/10'); };
+            dropZone.ondrop = (e) => { e.preventDefault(); handleFiles(e.dataTransfer.files); };
+        }
+
+        function handleFiles(files) {
+            Array.from(files).forEach(file => {
+                const currentTotal = pendingFiles.reduce((acc, f) => acc + f.size, 0);
+                if (currentTotal + file.size > MAX_QUOTA) {
+                    alert(`Limite de 10MB excedido por ${file.name}`);
+                    return;
+                }
+                pendingFiles.push(file);
+            });
+            updateUploadUI();
+        }
+
+        function updateUploadUI() {
+            const statusDiv = document.getElementById('upload-status');
+            const fileList = document.getElementById('file-list-preview');
+            const bar = document.getElementById('quota-bar');
+            const label = document.getElementById('quota-label');
+
+            if (pendingFiles.length > 0) statusDiv.classList.remove('hidden');
+            
+            fileList.innerHTML = '';
+            let totalSize = 0;
+
+            pendingFiles.forEach((file, index) => {
+                totalSize += file.size;
+                const item = document.createElement('div');
+                item.className = 'flex justify-between items-center bg-white/5 p-2 rounded-lg text-[11px]';
+                item.innerHTML = `
+                    <span class="truncate max-w-[180px]">${file.name}</span>
+                    <div class="flex items-center space-x-2">
+                        <span class="text-gray-500">${(file.size/1024).toFixed(1)}KB</span>
+                        <button onclick="removePending(${index})" class="text-red-400"><i class="fas fa-times"></i></button>
+                    </div>
+                `;
+                fileList.appendChild(item);
+            });
+
+            const percent = (totalSize / MAX_QUOTA) * 100;
+            bar.style.width = `${percent}%`;
+            label.innerText = `${percent.toFixed(1)}%`;
+            if(percent > 90) bar.classList.replace('bg-indigo-500', 'bg-red-500');
+        }
+
+        function removePending(index) {
+            pendingFiles.splice(index, 1);
+            updateUploadUI();
+        }
+
+        function resetForm() {
+            pendingFiles = [];
+            document.getElementById('project-name').value = '';
+            document.getElementById('upload-status').classList.add('hidden');
+            document.getElementById('file-input').value = '';
+        }
+
+        async function deployProject() {
+            const nameInput = document.getElementById('project-name');
+            const name = nameInput.value.trim().toLowerCase().replace(/[^a-z0-9-]/g, '-');
+            const btn = document.getElementById('deploy-btn');
+
+            if(!name) return alert("Dê um nome ao projeto");
+            if(pendingFiles.length === 0) return alert("Adicione pelo menos um arquivo (ex: index.html)");
+
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fas fa-circle-notch fa-spin"></i> <span>Hospedando...</span>`;
+
+            const filePromises = pendingFiles.map(file => {
+                return new Promise((resolve) => {
+                    const reader = new FileReader();
+                    reader.onload = (e) => resolve({
+                        name: file.name,
+                        type: file.type || 'text/plain',
+                        content: e.target.result,
+                        size: file.size
+                    });
+                    reader.readAsDataURL(file);
+                });
+            });
+
+            const processedFiles = await Promise.all(filePromises);
+            
+            // Check if name already exists
+            const checkTx = db.transaction("projects", "readonly");
+            const checkRequest = checkTx.objectStore("projects").get(name);
+            
+            checkRequest.onsuccess = () => {
+                if(checkRequest.result) {
+                    alert("Este nome de projeto já está em uso. Escolha outro para sua URL ser única.");
+                    btn.disabled = false;
+                    btn.innerHTML = `<i class="fas fa-rocket"></i> <span>Publicar na CloudNovux</span>`;
+                    return;
+                }
+                
+                const projectData = {
+                    id: name, // Usando o nome puro como ID para a URL ficar limpa
+                    name: name,
+                    createdAt: new Date().toISOString(),
+                    files: processedFiles,
+                    totalSize: processedFiles.reduce((acc, f) => acc + f.size, 0)
+                };
+
+                const tx = db.transaction("projects", "readwrite");
+                tx.objectStore("projects").add(projectData);
+                tx.oncomplete = () => {
+                    setTimeout(() => {
+                        alert("Instância publicada com sucesso!");
+                        showPage('projects');
+                        btn.disabled = false;
+                        btn.innerHTML = `<i class="fas fa-rocket"></i> <span>Publicar na CloudNovux</span>`;
+                    }, 1000);
+                };
+            };
+            tx.oncomplete = () => {
+                setTimeout(() => {
+                    alert("Instância publicada com sucesso!");
+                    showPage('projects');
+                    btn.disabled = false;
+                    btn.innerHTML = `<i class="fas fa-rocket"></i> <span>Publicar na CloudNovux</span>`;
+                }, 1000);
+            };
+        }
+
+        // --- Projects Management Logic ---
+        function loadProjects() {
+            const grid = document.getElementById('projects-grid');
+            const noProjects = document.getElementById('no-projects');
+            grid.innerHTML = '';
+
+            const tx = db.transaction("projects", "readonly");
+            const store = tx.objectStore("projects");
+            const request = store.getAll();
+
+            request.onsuccess = () => {
+                const projects = request.result;
+                if(projects.length === 0) {
+                    noProjects.classList.remove('hidden');
+                    return;
+                }
+                noProjects.classList.add('hidden');
+
+                projects.sort((a,b) => new Date(b.createdAt) - new Date(a.createdAt)).forEach(proj => {
+                    const card = document.createElement('div');
+                    card.className = 'glass p-6 rounded-3xl group hover:border-indigo-500/30 transition';
+                    const shareLink = window.location.origin + window.location.pathname + "?site=" + proj.name;
+                    card.innerHTML = `
+                        <div class="flex justify-between items-start mb-4">
+                            <div class="w-12 h-12 bg-indigo-500/10 rounded-2xl flex items-center justify-center text-indigo-400">
+                                <i class="fas fa-globe text-xl"></i>
+                            </div>
+                            <div class="flex space-x-2">
+                                <button onclick="copyToClipboard('${shareLink}')" class="text-gray-600 hover:text-indigo-400 transition p-2" title="Copiar Link de Divulgação">
+                                    <i class="fas fa-share-nodes text-sm"></i>
+                                </button>
+                                <button onclick="deleteProject('${proj.id}')" class="text-gray-600 hover:text-red-400 transition p-2">
+                                    <i class="fas fa-trash-alt text-sm"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <h3 class="text-xl font-bold mb-1">${proj.name}</h3>
+                        <p class="text-xs text-indigo-400 font-mono mb-4">${proj.name}.cloudnovux.local</p>
+                        
+                        <div class="flex justify-between items-center text-[10px] text-gray-500 uppercase font-bold border-t border-white/5 pt-4">
+                            <span>${proj.files.length} arquivos</span>
+                            <span>${(proj.totalSize/1024).toFixed(1)} KB</span>
+                        </div>
+                        
+                        <button onclick="launchProject('${proj.id}')" class="w-full mt-4 bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-2.5 rounded-xl text-sm transition flex items-center justify-center space-x-2 shadow-lg shadow-indigo-500/20">
+                            <i class="fas fa-external-link-alt text-xs"></i>
+                            <span>Acessar Instância</span>
+                        </button>
+                    `;
+                    grid.appendChild(card);
+                });
+            };
+        }
+
+        function deleteProject(id) {
+            if(!confirm("Deseja realmente remover esta instância?")) return;
+            const tx = db.transaction("projects", "readwrite");
+            tx.objectStore("projects").delete(id);
+            tx.oncomplete = () => loadProjects();
+        }
+
+        // --- Virtual Domain Logic ---
+        function launchProject(id) {
+            currentViewingId = id;
+            const tx = db.transaction("projects", "readonly");
+            const store = tx.objectStore("projects");
+            const request = store.get(id);
+
+            request.onsuccess = () => {
+                const proj = request.result;
+                if(!proj) return;
+
+                // Update UI to viewer mode
+                document.getElementById('main-nav').style.display = 'none';
+                document.getElementById('main-content').style.display = 'none';
+                document.getElementById('page-viewer').classList.add('active');
+                
+                // Update Browser URL - CLEAN AND BEAUTIFUL
+                const url = new URL(window.location);
+                url.searchParams.set('site', proj.name);
+                window.history.pushState({}, '', url);
+
+                // Update Virtual URL Bar
+                document.getElementById('virtual-url').innerText = `https://${proj.name}.cloudnovux.local`;
+
+                renderToIframe(proj);
+            };
+        }
+
+        function renderToIframe(project) {
+            const iframe = document.getElementById('project-iframe');
+            const indexFile = project.files.find(f => f.name.toLowerCase() === 'index.html') || project.files[0];
+            
+            if(!indexFile) {
+                alert("Nenhum arquivo encontrado.");
+                closeViewer();
+                return;
+            }
+
+            // Advanced Virtual Hosting Simulation
+            // We create a map of all files to Blob URLs to resolve all assets (images, fonts, scripts)
+            const assetMap = {};
+            project.files.forEach(file => {
+                const blob = dataURLtoBlob(file.content);
+                assetMap[file.name] = URL.createObjectURL(blob);
+            });
+
+            let htmlContent = dataURLtoText(indexFile.content);
+
+            // Replace all relative references in the HTML with Blob URLs
+            project.files.forEach(file => {
+                if(file.name === indexFile.name) return;
+                
+                // Escape filename for regex
+                const escapedName = file.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                
+                // Pattern for src="..." or href="..." or url(...)
+                const patterns = [
+                    new RegExp(`(src=["'])(${escapedName})(["'])`, 'g'),
+                    new RegExp(`(href=["'])(${escapedName})(["'])`, 'g'),
+                    new RegExp(`(url\\(['"]?)(${escapedName})(['"]?\\))`, 'g')
+                ];
+
+                patterns.forEach(pattern => {
+                    htmlContent = htmlContent.replace(pattern, `$1${assetMap[file.name]}$3`);
+                });
+            });
+
+            iframe.srcdoc = htmlContent;
+            
+            // Cleanup Blobs after some time to prevent memory leaks
+            // In a real app, you'd do this when closing the viewer
+            iframe.onload = () => {
+                // Keep blobs alive while viewing
+            };
+        }
+
+        function closeViewer() {
+            showPage('projects');
+        }
+
+        function reloadViewer() {
+            if(currentViewingId) launchProject(currentViewingId);
+        }
+
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                alert("Link de divulgação copiado para a área de transferência!");
+            });
+        }
+
+        function dataURLtoText(dataurl) {
+            try {
+                const base64 = dataurl.split(',')[1];
+                const binString = atob(base64);
+                const bytes = new Uint8Array(binString.length);
+                for (let i = 0; i < binString.length; i++) {
+                    bytes[i] = binString.charCodeAt(i);
+                }
+                return new TextDecoder().decode(bytes);
+            } catch(e) {
+                console.error("Decode error:", e);
+                return "Erro ao processar arquivo.";
+            }
+        }
+
+        function dataURLtoBlob(dataurl) {
+            var arr = dataurl.split(','), mime = arr[0].match(/:(.*?);/)[1],
+                bstr = atob(arr[1]), n = bstr.length, u8arr = new Uint8Array(n);
+            while(n--) u8arr[n] = bstr.charCodeAt(n);
+            return new Blob([u8arr], {type:mime});
+        }
+
+        // Initialize
+        window.onload = () => {
+            // Check if DB is ready, if not wait a bit
+            let checkDB = setInterval(() => {
+                if(db) {
+                    const params = new URLSearchParams(window.location.search);
+                    const siteName = params.get('site');
+                    
+                    if(siteName) {
+                        // Try to find project by name if URL has ?site=...
+                        const tx = db.transaction("projects", "readonly");
+                        const store = tx.objectStore("projects");
+                        const request = store.getAll();
+                        request.onsuccess = () => {
+                            const project = request.result.find(p => p.name === siteName);
+                            if(project) {
+                                launchProject(project.id);
+                            } else {
+                                loadProjects();
+                            }
+                        };
+                    } else {
+                        loadProjects();
+                    }
+                    clearInterval(checkDB);
+                }
+            }, 100);
+        };
+    </script>
+</body>
+</html>
